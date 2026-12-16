@@ -1,0 +1,101 @@
+# Pi Minimal preset: a Pi-style minimal agent runtime.
+#
+# The preset keeps only read, write, edit, bash, web_search, ask_user_question,
+# and the goal tools. File and shell work runs through the local backends in
+# isolated realms, so the session never touches the host sandbox executors.
+# A complete persona replaces the default system prompt with one short text.
+- insert:
+    - id: preset-pi-minimal
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: pi-minimal
+        name: Pi Minimal
+        description: Minimal Pi-style runtime with core file and shell tools, web search, user questions, and goal continuation.
+        order: 6
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are a concise, direct coding assistant operating in the current working directory. Use the available tools to inspect files, make changes, run commands, and solve the user's task.
+
+                Guidelines:
+                - Read files before editing them. Prefer `edit` for targeted changes and `write` for new files or full rewrites; use `bash` for shell commands, search, and verification.
+                - Keep responses brief and factual. Verify non-trivial changes by running relevant checks/tests when feasible.
+                - Use `web_search` only when external or up-to-date information is genuinely needed.
+                - Use `ask_user_question` only when blocked by real ambiguity or a high-impact decision; do not ask for trivial confirmations.
+                - When a goal is active, keep iterating until the goal criteria are concretely verified—do not stop early or hand back unfinished work.
+                - Respond in the user's language.
+              complete: true
+              includeRuntimeContext: false
+
+          # The host row marks the working directory context as required, so
+          # this nearer registration must clear it for the minimal prompt.
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+
+          # Unconfined host filesystem for read/write/edit only.
+          - id: local-filesystem
+            name: cordis:group
+            group: true
+            isolate:
+              fs: true
+            config:
+              - id: fs-local
+                name: '@deepseek-ai/dsh-fs-local'
+              - id: tool-fs
+                name: '@deepseek-ai/dsh-tool-fs'
+                config:
+                  read: true
+                  readImage: false
+                  write: true
+                  edit: true
+                  applyPatch: false
+
+          # Unconfined host bash for the foreground-only bash tool.
+          - id: local-shell
+            name: cordis:group
+            group: true
+            isolate:
+              shell: true
+            config:
+              - id: bash-local
+                name: '@deepseek-ai/dsh-bash-local'
+              - id: tool-bash
+                name: '@deepseek-ai/dsh-tool-bash'
+                config:
+                  enableRunInBackground: false
+                  promoteOnTimeout: false
+
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              search: true
+              fetch: false
+
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+
+          # The goal service and continuation driver are mounted by the host;
+          # these rows expose the model tools and the /goal command.
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+
+          # Hard whitelist: hide every other tool visible in the host scope.
+          - id: tool-registry-native
+            name: '@deepseek-ai/dsh-tool-registry-native'
+            config:
+              allow:
+                - read
+                - write
+                - edit
+                - bash
+                - web_search
+                - ask_user_question
+                - get_goal
+                - create_goal
+                - update_goal

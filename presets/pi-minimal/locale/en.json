@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Pi minimal preset",
+    "description": "Adds the Pi Minimal agent preset, a close match for Pi's minimal runtime: read, write, edit, and bash, plus web search, user questions, and goal continuation. The preset uses local unconfined file and shell backends, replaces the default system prompt with one short text, and exposes only the whitelisted tools. Select Pi Minimal when creating a new session; existing sessions keep their current preset."
+  }
+}

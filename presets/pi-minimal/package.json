@@ -1,0 +1,25 @@
+{
+  "name": "@local/dsh-pi-minimal-preset",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pi-style minimal agent preset with core file and shell tools, web search, user questions, and goal continuation.",
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
