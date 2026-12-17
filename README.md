@@ -23,8 +23,8 @@ loads from a profile.
 Minimum matches Pi's minimal runtime closely enough for a side-by-side
 comparison. It exposes only `read`, `write`, `edit`, `bash`, `web_search`,
 `ask_user_question`, `get_goal`, `create_goal`, and `update_goal`. The
-`/goal` command is also available. The complete plugin list, system-prompt
-text, and enabled/disabled capabilities are in
+`/goal` and `/compact` commands are also available. The complete plugin list,
+system-prompt text, and enabled/disabled capabilities are in
 [presets/minimum/README.md](presets/minimum/README.md) and
 [presets/minimum/cordis.patch.yml](presets/minimum/cordis.patch.yml).
 
@@ -49,15 +49,16 @@ Key facts:
   section. It is about 860 characters. Optional runtime context is suppressed,
   and the required working-directory context is overridden with
   `required: false`.
+- Automatic compaction and the human-facing `/compact` command are enabled.
+  DSH has no model-callable compaction tool.
 - The only built-in caveat found is `dsh-cli-account`: when a vendor CLI plugin
   registers (for example WeCom or Tencent Meeting), that service contributes a
   required runtime context which a preset cannot suppress. No such vendor CLI
   is registered in the Web profile used for this preset. Optional bundles
   enabled later, such as timeline or exec-host, can likewise add their own
   required contexts.
-- Workspace instruction injection (`AGENTS.md`), automatic compaction,
-  subagents, workflows, jobs, schedules, skills, and document/render tools are
-  not enabled.
+- Workspace instruction injection (`AGENTS.md`), subagents, workflows, jobs,
+  schedules, skills, and document/render tools are not enabled.
 
 ### Default
 
@@ -70,8 +71,9 @@ Key facts:
 Default is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
 `grep`, `glob`, `web_search`, `web_fetch`, and `ask_user_question`, plus
 `exit_plan_mode` while plan mode is active. The `/plan` command is manual; no
-prompt line tells the model to enter plan mode on its own. The full plugin and
-tool list is in [presets/default/README.md](presets/default/README.md)
+prompt line tells the model to enter plan mode on its own. The `/compact`
+command condenses history on demand. The full plugin and tool list is in
+[presets/default/README.md](presets/default/README.md)
 and [presets/default/cordis.patch.yml](presets/default/cordis.patch.yml).
 
 Key facts:
@@ -93,8 +95,9 @@ Key facts:
   `~/.dsh/plans/default/<session-id>.md`. The directory is created on the
   first save. A revised plan replaces the previous plan for that session. The
   path can be overridden with the plugin's `planDirectory` config.
-- Automatic compaction (`dsh-compaction-basic`) is mounted so long sessions
-  stay usable. Plan files are independent of compaction and survive it.
+- Automatic compaction (`dsh-compaction-basic`) and the `/compact` command are
+  mounted so long sessions stay usable. Plan files are independent of
+  compaction and survive it.
 - File and shell work uses `dsh-fs-local` and `dsh-bash-local` in isolated
   Cordis service realms, with no sandbox rows, escalation fields, or sandbox
   prompt text. The `isolate` entries are service-resolution scopes, not OS
@@ -159,3 +162,12 @@ Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile:
 - A new session was not created, so selecting Default, the live tool list,
   manual plan entry, and saving a real plan remain the first checks to perform
   after restore.
+
+Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile
+after adding context compaction:
+
+- The composed profile tree contained `dsh-compaction-basic` and
+  `dsh-command-compact` in isolated `compaction` realms for both presets.
+- Refreshing each preset row returned `application: applied`.
+- `/compact` was not invoked in a live session; the check covered composition
+  and activation only.

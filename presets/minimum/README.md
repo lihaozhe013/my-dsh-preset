@@ -10,11 +10,18 @@ minimal runtime intended for side-by-side comparison with Pi.
 - `web_search` (search only; `web_fetch` is disabled).
 - `ask_user_question`.
 - Goal tools: `get_goal`, `create_goal`, `update_goal`.
-- The `/goal` command.
+- The `/goal` and `/compact` commands.
+- Automatic compaction and context-overflow recovery.
 
 The native tool registry is restricted to exactly those tool names. File and
 shell work runs through `dsh-fs-local` and `dsh-bash-local` in isolated
 realms, so the session never uses the host sandbox executors.
+
+Compaction uses `dsh-compaction-basic` for automatic condensation near the
+model's context limit and `dsh-command-compact` for on-demand condensation.
+The command is human-facing: DSH has no model-callable compaction tool.
+`/compact` works while the agent is idle, and prompts submitted while it runs
+start after condensation finishes.
 
 ## Prompt and context
 
@@ -32,7 +39,7 @@ no instructions.
 
 - `todo_write` and all task-list behavior.
 - `plan` mode and `exit_plan_mode`.
-- Workspace instruction injection (`AGENTS.md`) and automatic compaction.
+- Workspace instruction injection (`AGENTS.md`).
 - `apply_patch`, `read_image`, and `web_fetch`.
 - Subagents, workflows, jobs, schedules, skills, and document/render tools.
 - Background bash execution and background promotion on timeout.

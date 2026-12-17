@@ -18,6 +18,11 @@ supplies only the minimal plan boundary, and plan mode's built-in long prompt
 is suppressed by the complete persona. The presence of `exit_plan_mode` tells
 the model that plan mode is active.
 
+Automatic compaction uses `dsh-compaction-basic`, and the human-facing
+`/compact` command uses `dsh-command-compact` for on-demand condensation. DSH
+has no model-callable compaction tool. The command works while the agent is
+idle, and prompts submitted while it runs start after condensation finishes.
+
 The plan-mode plugin is mounted inside a group that isolates its `planMode`
 service. This is required: without that isolation, DSH rejects the preset with
 `Preset services require isolate realms: planMode`.

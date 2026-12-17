@@ -109,8 +109,9 @@
           - id: default-plan-artifact
             name: '@local/dsh-default-preset'
 
-          # Automatic compaction keeps long daily sessions usable. The plan
-          # artifact remains on disk if older messages are condensed.
+          # Automatic compaction and the /compact command keep long daily
+          # sessions usable. The plan artifact remains on disk if older
+          # messages are condensed.
           - id: compaction
             name: cordis:group
             group: true
@@ -119,6 +120,8 @@
             config:
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
 
           # Hard whitelist: hide every other tool visible in the host scope.
           - id: tool-registry-native
