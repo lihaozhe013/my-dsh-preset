@@ -1,6 +1,6 @@
-# Clean Daily preset
+# Default preset
 
-This bundle installs the **Clean Daily** agent preset (`clean-daily`) for daily
+This bundle installs the **Default** agent preset (`default`) for daily
 use.
 
 ## Enabled tools
@@ -26,15 +26,15 @@ service. This is required: without that isolation, DSH rejects the preset with
 
 Whenever the model calls `exit_plan_mode`, the plan markdown is written to:
 
-`$DSH_HOME/plans/clean-daily/<session-id>.md`
+`$DSH_HOME/plans/default/<session-id>.md`
 
 The default on a standard installation is
-`~/.dsh/plans/clean-daily/<session-id>.md`, outside the current Git repository.
+`~/.dsh/plans/default/<session-id>.md`, outside the current Git repository.
 Each revision replaces the previous plan for that session. The write happens
 before the plan is approved, so the artifact survives context compaction and
 session continuation. The path can be overridden by adding a `planDirectory`
-field to the `clean-daily-plan-artifact` plugin config, for example
-`planDirectory: '~/.local/state/dsh/plans/clean-daily'`.
+field to the `default-plan-artifact` plugin config, for example
+`planDirectory: '~/.local/state/dsh/plans/default'`.
 
 ## Prompt and AGENTS.md
 
@@ -58,7 +58,7 @@ primary behavioral guidelines.
 - Skills.
 
 The host Web profile still has services such as goals, subagents, jobs, and
-skills mounted for other presets; Clean Daily exposes none of their model
+skills mounted for other presets; Default exposes none of their model
 tools. The Web UI's host-level goal control is not preset-scoped and cannot be
 removed by this bundle.
 
@@ -72,5 +72,5 @@ not OS confinement.
 
 ## Usage
 
-Install the bundle, create a new session, and select **Clean Daily** as the
+Install the bundle, create a new session, and select **Default** as the
 agent preset. Existing sessions keep their current preset.

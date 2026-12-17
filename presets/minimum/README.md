@@ -1,6 +1,6 @@
-# Pi Minimal preset
+# Minimum preset
 
-This bundle installs the **Pi Minimal** agent preset (`pi-minimal`), a
+This bundle installs the **Minimum** agent preset (`minimum`), a
 minimal runtime intended for side-by-side comparison with Pi.
 
 ## What it enables
@@ -42,5 +42,5 @@ goal round driver. The goal stack has no dependency on `todo`.
 
 ## Usage
 
-Install the bundle, then create a new session and select **Pi Minimal** as its
+Install the bundle, then create a new session and select **Minimum** as its
 agent preset. Existing sessions keep the preset they started with.

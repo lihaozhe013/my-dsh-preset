@@ -9,24 +9,24 @@ loads from a profile.
 
 | Preset | Bundle | Directory | DSH range |
 |---|---|---|---|
-| Pi Minimal | `@local/dsh-pi-minimal-preset` | `presets/pi-minimal/` | `^0.3.0-rc.3` |
-| Clean Daily | `@local/dsh-clean-daily-preset` | `presets/clean-daily/` | `^0.3.0-rc.3` |
+| Minimum | `@local/dsh-minimum-preset` | `presets/minimum/` | `^0.3.0-rc.3` |
+| Default | `@local/dsh-default-preset` | `presets/default/` | `^0.3.0-rc.3` |
 
-### Pi Minimal
+### Minimum
 
-- Preset id: `pi-minimal`
-- Display name: `Pi Minimal`
+- Preset id: `minimum`
+- Display name: `Minimum`
 - Intended profile: Web
 - Bundle version: `1.0.0`
 - Verified DSH version: `0.3.0-rc.3`
 
-Pi Minimal matches Pi's minimal runtime closely enough for a side-by-side
+Minimum matches Pi's minimal runtime closely enough for a side-by-side
 comparison. It exposes only `read`, `write`, `edit`, `bash`, `web_search`,
 `ask_user_question`, `get_goal`, `create_goal`, and `update_goal`. The
 `/goal` command is also available. The complete plugin list, system-prompt
 text, and enabled/disabled capabilities are in
-[presets/pi-minimal/README.md](presets/pi-minimal/README.md) and
-[presets/pi-minimal/cordis.patch.yml](presets/pi-minimal/cordis.patch.yml).
+[presets/minimum/README.md](presets/minimum/README.md) and
+[presets/minimum/cordis.patch.yml](presets/minimum/cordis.patch.yml).
 
 Key facts:
 
@@ -59,20 +59,20 @@ Key facts:
   subagents, workflows, jobs, schedules, skills, and document/render tools are
   not enabled.
 
-### Clean Daily
+### Default
 
-- Preset id: `clean-daily`
-- Display name: `Clean Daily`
+- Preset id: `default`
+- Display name: `Default`
 - Intended profile: Web
 - Bundle version: `1.0.0`
 - Verified DSH version: `0.3.0-rc.3`
 
-Clean Daily is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
+Default is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
 `grep`, `glob`, `web_search`, `web_fetch`, and `ask_user_question`, plus
 `exit_plan_mode` while plan mode is active. The `/plan` command is manual; no
 prompt line tells the model to enter plan mode on its own. The full plugin and
-tool list is in [presets/clean-daily/README.md](presets/clean-daily/README.md)
-and [presets/clean-daily/cordis.patch.yml](presets/clean-daily/cordis.patch.yml).
+tool list is in [presets/default/README.md](presets/default/README.md)
+and [presets/default/cordis.patch.yml](presets/default/cordis.patch.yml).
 
 Key facts:
 
@@ -89,8 +89,8 @@ Key facts:
   `Preset services require isolate realms: planMode`.
 - Plan artifacts are not kept inside the repository. A package-root plugin in
   this bundle listens for `exit_plan_mode` calls and writes the plan markdown
-  to `$DSH_HOME/plans/clean-daily/<session-id>.md`, normally
-  `~/.dsh/plans/clean-daily/<session-id>.md`. The directory is created on the
+  to `$DSH_HOME/plans/default/<session-id>.md`, normally
+  `~/.dsh/plans/default/<session-id>.md`. The directory is created on the
   first save. A revised plan replaces the previous plan for that session. The
   path can be overridden with the plugin's `planDirectory` config.
 - Automatic compaction (`dsh-compaction-basic`) is mounted so long sessions
@@ -116,19 +116,19 @@ Key facts:
 3. Install the bundle into the profile using one of these methods:
    - **DSH agent tool**: call `plugin_manager` with
      `action: install_bundle` and
-     `target: <absolute path to repo>/presets/pi-minimal`.
+     `target: <absolute path to repo>/presets/minimum`.
    - **Command line**: run
-     `dsh plugin --profile web add <absolute path to repo>/presets/pi-minimal`.
+     `dsh plugin --profile web add <absolute path to repo>/presets/minimum`.
      The plugin manager selects a successfully installed bundle.
    - **Web UI**: open **Plugins**, choose **Add plugin**, and pick the
-     `presets/pi-minimal` directory.
+     `presets/minimum` directory.
 4. Confirm the installation result is `applied` and the
-   `preset-pi-minimal` row is active.
-5. Create a new session and select **Pi Minimal** as its agent preset.
+   `preset-minimum` row is active.
+5. Create a new session and select **Minimum** as its agent preset.
    Existing sessions keep the preset they started with.
 
-The same steps apply to `presets/clean-daily/`: install that directory, confirm
-the `preset-clean-daily` row is active, and select **Clean Daily** in a new
+The same steps apply to `presets/default/`: install that directory, confirm
+the `preset-default` row is active, and select **Default** in a new
 session.
 
 The plugin manager requires `pnpm` on `PATH`. A local-directory installation
@@ -140,22 +140,22 @@ moving it. The preset has no package dependencies or install scripts.
 Recorded on 2026-12-16 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile:
 
 - Bundle installation returned `application: applied`.
-- The `preset-pi-minimal` row was enabled and active.
+- The `preset-minimum` row was enabled and active.
 - The composed profile contained the preset declaration and the plugin rows
   listed in the preset README.
 - A new session was not created from the already-running standard-preset
-  session, so selecting Pi Minimal and observing its live tool and prompt
+  session, so selecting Minimum and observing its live tool and prompt
   behavior remain the first check to perform after restore.
 
 Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile:
 
-- Clean Daily bundle installation returned `application: applied`.
-- The `preset-clean-daily` row was enabled and active.
+- Default bundle installation returned `application: applied`.
+- The `preset-default` row was enabled and active.
 - The package-root plugin loaded and a direct unit check wrote a synthetic
   `exit_plan_mode` plan to a temporary directory with the expected filename and
   content.
 - A live preset roster diagnostic after isolating `planMode` reported no
-  `broken` entry for `clean-daily`.
-- A new session was not created, so selecting Clean Daily, the live tool list,
+  `broken` entry for `default`.
+- A new session was not created, so selecting Default, the live tool list,
   manual plan entry, and saving a real plan remain the first checks to perform
   after restore.

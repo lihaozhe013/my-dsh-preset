@@ -7,7 +7,7 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-export const name = 'clean-daily-plan-artifact'
+export const name = 'default-plan-artifact'
 
 function expandHome(value) {
   if (value === '~') return homedir()
@@ -19,7 +19,7 @@ function defaultPlanDirectory() {
   const home = process.env.DSH_HOME !== undefined && process.env.DSH_HOME.trim() !== ''
     ? process.env.DSH_HOME
     : join(homedir(), '.dsh')
-  return join(home, 'plans', 'clean-daily')
+  return join(home, 'plans', 'default')
 }
 
 function readPlan(args) {
@@ -56,7 +56,7 @@ export function apply(ctx, config = {}) {
       renameSync(temporary, target)
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      ctx.logger.warn(`clean-daily plan artifact: failed to write ${target}: ${message}`)
+      ctx.logger.warn(`default plan artifact: failed to write ${target}: ${message}`)
     }
   })
 }

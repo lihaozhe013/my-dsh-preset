@@ -1,15 +1,15 @@
-# Pi Minimal preset: a Pi-style minimal agent runtime.
+# Minimum preset: a Pi-style minimal agent runtime.
 #
 # The preset keeps only read, write, edit, bash, web_search, ask_user_question,
 # and the goal tools. File and shell work runs through the local backends in
 # isolated realms, so the session never touches the host sandbox executors.
 # A complete persona replaces the default system prompt with one short text.
 - insert:
-    - id: preset-pi-minimal
+    - id: preset-minimum
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: pi-minimal
-        name: Pi Minimal
+        id: minimum
+        name: Minimum
         description: Minimal Pi-style runtime with core file and shell tools, web search, user questions, and goal continuation.
         order: 6
         plugins:
