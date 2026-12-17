@@ -1,31 +1,34 @@
-# Default preset: practical daily tools, manual plan mode, no workflow state.
+# Default preset: the standard tool surface with a shallow execution policy.
 #
-# The complete persona replaces the default system prompt with a short text and
-# the host AGENTS.md injection remains a user-role message. Plan mode is kept,
-# but its native long guidance is suppressed by the complete prompt; the
-# static system prompt below carries the minimal plan boundary instead.
-# Plan artifacts are mirrored to $DSH_HOME/plans/default by the bundle's
-# plan-artifact plugin so context compaction cannot lose them.
-# Skills, built-in DSH documentation, runtime inspection, profile plugin
-# management, and host-configured MCP tools are exposed directly. A
-# package-root policy plugin masks heavyweight stateful tools so they cannot
-# return through later host composition changes.
+# This preset is derived from the shipped standard preset rather than grown from
+# the earlier minimal Default. It keeps the standard file, shell, web,
+# deliverable, DSH, planning, goal, schedule, compaction, and sandbox rows. It
+# removes the two things that turned small tasks into long autonomous loops: the
+# engineering-heavy system prompt and the orchestration tools for todo,
+# subagents (including workflow and Team), and background jobs.
+#
+# The short complete persona suppresses standard's tool guidance and its DSH/Web
+# procedural prompt sections, while the standard runtime context (time, working
+# directory, DSH checkout, and Web GUI URL) remains enabled. A package-root
+# policy plugin masks the removed orchestration names so host composition
+# changes cannot bring them back.
 - insert:
     - id: preset-default
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: default
         name: Default
-        description: Daily coding preset with core read/search/edit/shell tools, web search and fetch, manual plan mode, skills including built-in DSH documentation, MCP tools, runtime inspection, profile plugin management, and a guard against heavyweight stateful tools.
+        description: Standard-derived DSH development preset with a wide tool surface, a short prompt, and no todo, subagent, workflow, or background-job orchestration.
         order: 7
         plugins:
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |
-                You are a direct, pragmatic coding assistant operating in the current working directory. Follow any user-provided AGENTS.md instructions as your primary behavioral guidelines.
+                You are a direct, pragmatic coding assistant operating in the current working directory, primarily developing and customizing DeepSeek Harness (DSH). Follow any user-provided AGENTS.md instructions as your primary behavioral guidelines.
 
                 Tool guidelines:
+                - For DeepSeek Harness facts, load the dsh-doc skill; use cordis_inspect to inspect the running runtime.
                 - Use dedicated read, search (`grep`, `glob`), and edit tools directly instead of writing ad-hoc scripts for standard file inspection or search tasks.
                 - Use `web_search` when up-to-date or external information is needed.
                 - Use `web_fetch` to retrieve a specific URL when its full content is needed.
@@ -33,75 +36,31 @@
                 - Only enter or update `plan` mode when explicitly requested by the user. When plan mode is active (`exit_plan_mode` is available), stay read-only, explore first, and present the finished plan through `exit_plan_mode` for approval before making changes.
                 - Respond in the user's language.
               complete: true
-              includeRuntimeContext: false
-
-          # The host row marks working-directory context as required. Clear it
-          # for this preset so no extra runtime context is injected.
-          - id: optional-working-directory-context
-            name: '@deepseek-ai/dsh-working-directory-context'
-            config:
-              required: false
-
-          # Keep the user's AGENTS.md chain as instructions, not as a competing
-          # system prompt. This plugin injects them as durable user messages.
+              includeRuntimeContext: true
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
               maxBytes: 65536
-
-          # Unconfined host filesystem for read/write/edit only.
-          - id: local-filesystem
-            name: cordis:group
-            group: true
-            isolate:
-              fs: true
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
             config:
-              - id: fs-local
-                name: '@deepseek-ai/dsh-fs-local'
-              - id: tool-fs
-                name: '@deepseek-ai/dsh-tool-fs'
-                config:
-                  read: true
-                  readImage: false
-                  write: true
-                  edit: true
-                  applyPatch: false
-
-          - id: fs-search
+              enableRunInBackground: false
+              promoteOnTimeout: false
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+            config:
+              enableRunInBackground: false
+              promoteOnTimeout: false
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
               sampleOverCapGlobResults: false
-
-          # Unconfined host bash, foreground-only.
-          - id: local-shell
-            name: cordis:group
-            group: true
-            isolate:
-              shell: true
-            config:
-              - id: bash-local
-                name: '@deepseek-ai/dsh-bash-local'
-              - id: tool-bash
-                name: '@deepseek-ai/dsh-tool-bash'
-                config:
-                  enableRunInBackground: false
-                  promoteOnTimeout: false
-
-          - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
-            config:
-              search: true
-              fetch: true
-
-          # Read-only inspection of the running DSH runtime.
-          - id: tool-cordis
-            name: '@deepseek-ai/dsh-tool-cordis'
-
-          - id: tool-ask-user
-            name: '@deepseek-ai/dsh-tool-ask-user'
-
-          # Skills from the default user and project roots, plus the DSH
-          # documentation skills shipped with the installed agent preset.
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
@@ -109,15 +68,12 @@
                 - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
-
-          # Profile-wide plugin management. It stays unavailable when this
-          # composition has no profile context.
-          - id: tool-plugin-manager
-            name: '@deepseek-ai/dsh-plugin-manager/tools'
-            disabled: !!js "!ctx.get('profileContext')"
-
-          # Plan mode is manual: /plan enters it. Its service must live in an
-          # isolated realm or the preset fails with a leaked-service error.
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
           - id: planning
             name: cordis:group
             group: true
@@ -129,31 +85,43 @@
                 config:
                   section: |
                     You are in plan mode. Explore with read-only tools and present the completed plan through exit_plan_mode before making changes.
-
-          - id: default-plan-artifact
-            name: '@local/dsh-default-preset'
-
-          # Keep heavyweight stateful tools out of the visible tool set even if
-          # a later host composition enables their rows.
-          - id: default-tool-policy
-            name: '@local/dsh-default-preset/tool-policy'
-
-          # Automatic compaction and the /compact command keep long daily
-          # sessions usable. The plan artifact remains on disk if older
-          # messages are condensed.
           - id: compaction
             name: cordis:group
             group: true
             isolate:
               compaction: true
+              toolResultPruner: true
             config:
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
-
-          # Offer every visible tool directly. A static allow list cannot name
-          # MCP tools that appear after a server connects, so skills and host
-          # MCP servers are exposed without a tool-search layer.
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true
+          - id: default-tool-policy
+            name: '@local/dsh-default-preset/tool-policy'
           - id: tool-registry-native
             name: '@deepseek-ai/dsh-tool-registry-native'

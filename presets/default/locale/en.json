@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Default preset",
-    "description": "Adds the Default agent preset for everyday coding: read, write, edit, bash, grep, glob, web search, web fetch, user questions, skills including the built-in DSH documentation and upgrade skills, host-configured MCP tools, read-only runtime inspection with cordis_inspect, and profile plugin management with plugin_manager (every plugin_manager action requires danger-full-access or approval). It keeps plan mode manual, saves plan artifacts under the DSH home outside the repository, masks heavyweight stateful tools such as background jobs, subagents, todos, schedules, goals, and workflows, uses a short system prompt that yields to AGENTS.md, automatically compacts long sessions, and exposes tools directly without a tool-search layer. Select Default when creating a new session."
+    "description": "Adds the Default agent preset for DeepSeek Harness development. It derives from the standard preset and keeps the standard file, shell, web, deliverable, DSH, goal, schedule, planning, compaction, and sandbox tools, adds the installed dsh-doc and dsh-upgrade-plugin skills, cordis_inspect, and plugin_manager, and exposes host MCP tools directly. It removes todo, subagents and their workflow/Team orchestration, background-job tools, and the standard engineering system prompt; a short prompt with the standard runtime context remains. A scoped guard keeps the removed orchestration names masked. Select Default when creating a new session."
   }
 }

@@ -72,67 +72,62 @@ Key facts:
 - Bundle version: `1.0.0`
 - Verified DSH version: `0.3.0-rc.3`
 
-Default is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
-`grep`, `glob`, `web_search`, `web_fetch`, `ask_user_question`,
-`cordis_inspect`, and `plugin_manager`, plus `exit_plan_mode` while plan mode
-is active. The `/plan` command is manual; no prompt line tells the model to
-enter plan mode on its own. The `/compact` command condenses history on demand.
-The skill catalog and loader, including the installed `dsh-doc` and
-`dsh-upgrade-plugin` skills, plus tools and resources from host-configured MCP
-servers, are exposed directly. The full plugin and tool list is in
-[presets/default/README.md](presets/default/README.md)
-and [presets/default/cordis.patch.yml](presets/default/cordis.patch.yml).
+Default is a standard-derived preset for DeepSeek Harness development. It is
+intentionally wider than a minimal preset: it keeps standard's file, shell,
+search, web, deliverable, DSH, goal, schedule, planning, compaction, and sandbox
+surface, but replaces the engineering system prompt with a short persona and
+removes the orchestration tools (todo, subagents including workflow and Team,
+and background jobs) that can turn small changes into long verification and
+parallel-worker loops. The rationale is execution behavior, not static token
+count: the remaining tools stay available, while the amplifier paths are gone.
+The complete tool list and design notes are in
+[presets/default/README.md](presets/default/README.md) and
+[presets/default/cordis.patch.yml](presets/default/cordis.patch.yml).
 
 Key facts:
 
+- `dsh-persona` uses `complete: true` and a short persona. It suppresses
+  standard's tool guidance, file-reference guidance, DSH/Web procedural
+  sections, and plan-mode's long policy, but keeps standard's runtime context
+  enabled: time, working directory, DSH checkout, and Web GUI URL. The short
+  text still says to follow `AGENTS.md` and to use `dsh-doc` and
+  `cordis_inspect` for DSH facts.
 - `dsh-agent-instructions` is mounted, so the user-global and project
-  `AGENTS.md` chain still reaches the model as instructions. The short system
-  prompt tells the model to treat those instructions as primary.
-- `dsh-persona` uses `complete: true`. The default harness identity, tool
-  guidance, file-reference guidance, development context, and plan-mode's long
-  policy are suppressed. Plan mode's essential boundary is carried by a short
-  conditional line in the static prompt, told apart by the presence of
-  `exit_plan_mode`.
+  `AGENTS.md` chain still reaches the model. The user's verification rules still
+  apply; if over-verification returns, tighten those rules rather than restoring
+  the full engineering prompt.
+- File tools include standard's `apply_patch` and `read_image`. Shell tools keep
+  their sandbox escalation fields, but background runs and timeout promotion are
+  disabled. `time-context`, goal, schedule, `present`, the standard document
+  tool provider, plan mode, and compaction with `tool-result-pruner` are present.
 - The plan-mode plugin is mounted in an isolated `planMode` service realm.
   Without that isolation DSH rejects the preset with
   `Preset services require isolate realms: planMode`.
-- Plan artifacts are not kept inside the repository. A package-root plugin in
-  this bundle listens for `exit_plan_mode` calls and writes the plan markdown
-  to `$DSH_HOME/plans/default/<session-id>.md`, normally
-  `~/.dsh/plans/default/<session-id>.md`. The directory is created on the
-  first save. A revised plan replaces the previous plan for that session. The
-  path can be overridden with the plugin's `planDirectory` config.
-- Automatic compaction (`dsh-compaction-basic`) and the `/compact` command are
-  mounted so long sessions stay usable. Plan files are independent of
-  compaction and survive it.
-- Skills are discovered from the default filesystem roots, the installed
-  `@deepseek-ai/dsh-agent-preset/skills` directory (`dsh-doc` and
-  `dsh-upgrade-plugin`), and host-level providers. Host-configured MCP servers
-  contribute their tools and resources directly. The native tool registry has
-  no static allow list and adds no tool-search layer.
+- Its configured guidance is a short plan boundary, and the previous
+  plan-artifact writer is no longer mounted.
 - `cordis_inspect` provides read-only runtime inspection, and `plugin_manager`
   manages profile bundles and plugin rows where a profile context exists. Every
   `plugin_manager` action requires danger-full-access or approval.
-- The package-root [`tool-policy.js`](presets/default/tool-policy.js) plugin applies a scoped
-  `ctx.tools.restrict({ deny })` mask for heavyweight stateful tool names
-  (background jobs, subagents and Team tasks, workflows, todos, schedules, and
-  goals). This keeps those model-facing tools hidden even if their host rows
-  are enabled later, without an allow list that would block dynamic MCP tools.
-- File and shell work uses `dsh-fs-local` and `dsh-bash-local` in isolated
-  Cordis service realms, with no sandbox rows, escalation fields, or sandbox
-  prompt text. The `isolate` entries are service-resolution scopes, not OS
-  confinement.
-- Todo, subagent, Agent Team task-board, workflow (including `ralph`), job and
-  background Bash, schedule, and goal tools, `/goal`, `apply_patch`,
-  `read_image`, and document tools are not enabled. The native tool registry
-  has no static allow list; it offers every tool visible in the preset and host
-  scope except the names denied by the stateful-tool guard. Host services for
-  goals, subagents, and jobs remain mounted for other presets; the host Web UI
-  goal control is not preset-scoped and cannot be removed here.
+- The package-root [`tool-policy.js`](presets/default/tool-policy.js) plugin
+  applies a scoped `ctx.tools.restrict({ deny })` mask for the removed
+  orchestration names: background jobs, the subagent family, Agent Team task
+  state, workflow, ralph, and todo. It leaves goal and schedule enabled, because
+  they are part of the standard surface. The guard keeps those names hidden
+  even if a host row or plugin later registers them, without an allow list that
+  would block dynamic MCP tools.
+- Removed from standard: `todo_write`; the subagent, fork, control, model
+  discovery, and message/wait/interrupt tools; workflow and Agent Team task
+  state; background-job tools; background shell execution; and the standard
+  system prompt. The host still mounts goal, subagent, job, and Agent Team
+  services for other presets, but Default exposes none of the removed tools.
+- File and shell work uses standard's host sandbox providers. The previous
+  local unconfined filesystem and shell providers are no longer mounted here.
+- The host-level goal control and other host UI surfaces are not preset-scoped
+  and cannot be removed by this bundle.
 - `web_fetch` is enabled as the stateless companion to `web_search`.
-  `read_image` is not enabled; it can be added through the `tool-fs`
-  `readImage` switch. Document render/convert tools depend on loading an
-  Office skill and are not included.
+  The standard document tool provider is mounted; its render/convert tools
+  activate after an Office skill loads, as in standard. The plugin-market row
+  remains disabled as in standard.
 
 ## Restore on another machine
 
@@ -222,5 +217,28 @@ after adding DSH customization tools to Default:
   `dsh-upgrade-plugin`.
 - The Web profile had the local `playwright` and `ssh-session` MCP servers
   configured, and their tools and MCP resource tools were visible to Default.
+- Existing sessions keep their old preset revision; new sessions resolve the
+  updated Default preset.
+
+Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile
+after deriving Default from the standard preset:
+
+- `dsh --profile web --dump-config` showed the Default composition with the
+  standard file, shell, web, deliverable, DSH, goal, schedule, planning,
+  compaction, and sandbox rows, and without the todo, subagent, job, delegation,
+  local-provider, or plan-artifact rows.
+- A live Default composition check reported `broken: null`. All non-platform
+  rows were active; `tool-pwsh` was disabled on Linux and `tool-plugin-market`
+  was intentionally disabled. The visible tool list contained `apply_patch`,
+  `read_image`, `present`, `cordis_inspect`, `plugin_manager`, the goal and
+  schedule tools, and 40 MCP tools. It contained no todo, subagent, workflow,
+  Agent Team, or background-job tool names. The skill catalog contained
+  `dsh-doc` and `dsh-upgrade-plugin`.
+- The tool-policy unit check reported 18 denied names: todo, the subagent
+  family, Team task state, workflow, ralph, and background jobs. Goal and
+  schedule names were not denied.
+- The Default composition used the standard host sandbox rows; the previous
+  local unconfined filesystem and shell rows and the plan-artifact plugin were
+  absent.
 - Existing sessions keep their old preset revision; new sessions resolve the
   updated Default preset.

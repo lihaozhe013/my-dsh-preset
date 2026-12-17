@@ -1,17 +1,19 @@
 /**
- * Keeps heavyweight stateful tools out of the Default preset. The preset's own
- * rows provide its documented tool set; this scope mask prevents a later host
- * composition change, including plugin management, from exposing background
- * jobs, subagents, Team tasks, workflows, todos, schedules, or goals here.
+ * Keeps the Default preset's orchestration surface shallow. The preset is
+ * derived from the standard preset but removes todo, subagents (including
+ * workflow and Agent Team task state), and background-job tools. This scope
+ * mask prevents a later host composition change, including plugin management,
+ * from exposing those families here.
  */
 
 export const name = 'default-tool-policy'
 export const inject = ['tools']
 
 /**
- * Model-facing names of the heavyweight stateful tool families. The mask also
+ * Model-facing names of the removed orchestration tool families. The mask also
  * accepts names that no provider offers yet, so these remain denied before a
- * future host row or plugin registers them.
+ * future host row or plugin registers them. Goal and schedule tools are part of
+ * the standard surface and are intentionally not denied.
  */
 export const DENIED_TOOLS = Object.freeze([
   // Background jobs
@@ -33,19 +35,12 @@ export const DENIED_TOOLS = Object.freeze([
   'team_task_get',
   'team_task_update',
 
-  // Workflows
+  // Workflow and the older autonomous loop tool
   'workflow',
   'ralph',
 
-  // Todo, schedule, and goal state
+  // Todo state
   'todo_write',
-  'schedule_create',
-  'schedule_edit',
-  'schedule_list',
-  'schedule_view',
-  'get_goal',
-  'create_goal',
-  'update_goal',
 ])
 
 export function apply(ctx) {
