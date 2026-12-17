@@ -18,6 +18,10 @@ supplies only the minimal plan boundary, and plan mode's built-in long prompt
 is suppressed by the complete persona. The presence of `exit_plan_mode` tells
 the model that plan mode is active.
 
+The plan-mode plugin is mounted inside a group that isolates its `planMode`
+service. This is required: without that isolation, DSH rejects the preset with
+`Preset services require isolate realms: planMode`.
+
 ## Plan artifacts
 
 Whenever the model calls `exit_plan_mode`, the plan markdown is written to:

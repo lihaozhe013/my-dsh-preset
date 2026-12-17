@@ -92,13 +92,19 @@
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
 
-          # Plan mode is manual: /plan enters it. The custom plugin below saves
-          # every exit_plan_mode argument to a repository-external directory.
-          - id: plan-mode
-            name: '@deepseek-ai/dsh-plan-mode'
+          # Plan mode is manual: /plan enters it. Its service must live in an
+          # isolated realm or the preset fails with a leaked-service error.
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
             config:
-              section: |
-                You are in plan mode. Explore with read-only tools and present the completed plan through exit_plan_mode before making changes.
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Explore with read-only tools and present the completed plan through exit_plan_mode before making changes.
 
           - id: clean-daily-plan-artifact
             name: '@local/dsh-clean-daily-preset'

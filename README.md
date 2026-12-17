@@ -84,6 +84,9 @@ Key facts:
   policy are suppressed. Plan mode's essential boundary is carried by a short
   conditional line in the static prompt, told apart by the presence of
   `exit_plan_mode`.
+- The plan-mode plugin is mounted in an isolated `planMode` service realm.
+  Without that isolation DSH rejects the preset with
+  `Preset services require isolate realms: planMode`.
 - Plan artifacts are not kept inside the repository. A package-root plugin in
   this bundle listens for `exit_plan_mode` calls and writes the plan markdown
   to `$DSH_HOME/plans/clean-daily/<session-id>.md`, normally
@@ -151,6 +154,8 @@ Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile:
 - The package-root plugin loaded and a direct unit check wrote a synthetic
   `exit_plan_mode` plan to a temporary directory with the expected filename and
   content.
+- A live preset roster diagnostic after isolating `planMode` reported no
+  `broken` entry for `clean-daily`.
 - A new session was not created, so selecting Clean Daily, the live tool list,
   manual plan entry, and saving a real plan remain the first checks to perform
   after restore.
