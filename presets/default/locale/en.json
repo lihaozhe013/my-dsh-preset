@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Default preset",
-    "description": "Adds the Default agent preset for everyday coding: read, write, edit, bash, grep, glob, web search, web fetch, and user questions. It keeps plan mode manual, saves plan artifacts under the DSH home outside the repository, disables workflow tools and sandboxing for the preset, uses a short system prompt that yields to AGENTS.md, and automatically compacts long sessions. Select Default when creating a new session."
+    "description": "Adds the Default agent preset for everyday coding: read, write, edit, bash, grep, glob, web search, web fetch, user questions, skills, and host-configured MCP tools. It keeps plan mode manual, saves plan artifacts under the DSH home outside the repository, disables workflow tools and sandboxing for the preset, uses a short system prompt that yields to AGENTS.md, automatically compacts long sessions, and exposes tools directly without a tool-search layer. Select Default when creating a new session."
   }
 }

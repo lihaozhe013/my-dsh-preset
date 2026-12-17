@@ -10,13 +10,16 @@ use.
 - `grep`, `glob`
 - `web_search`, `web_fetch`
 - `ask_user_question`
+- The `skill` loader and session skill catalog
+- Tools and resources from MCP servers configured in the host profile
 - `exit_plan_mode` while plan mode is active
 
-The native tool registry is restricted to exactly those names. The `/plan`
-command is manual; nothing enters plan mode automatically. The system prompt
-supplies only the minimal plan boundary, and plan mode's built-in long prompt
-is suppressed by the complete persona. The presence of `exit_plan_mode` tells
-the model that plan mode is active.
+The native tool registry has no static allow list, so the `skill` loader and
+dynamic MCP tools are exposed directly; the preset adds no tool-search layer.
+The `/plan` command is manual; nothing enters plan mode automatically. The
+system prompt supplies only the minimal plan boundary, and plan mode's built-in
+long prompt is suppressed by the complete persona. The presence of
+`exit_plan_mode` tells the model that plan mode is active.
 
 Automatic compaction uses `dsh-compaction-basic`, and the human-facing
 `/compact` command uses `dsh-command-compact` for on-demand condensation. DSH
@@ -26,6 +29,17 @@ idle, and prompts submitted while it runs start after condensation finishes.
 The plan-mode plugin is mounted inside a group that isolates its `planMode`
 service. This is required: without that isolation, DSH rejects the preset with
 `Preset services require isolate realms: planMode`.
+
+## Skills and MCP
+
+Skills come from the default project, custom, and user roots, plus host-level
+providers. The `skill` tool renders the session catalog and loads instructions;
+it is a loader, not a tool-search mechanism.
+
+MCP tools and resources come from servers configured in the host profile. The
+host `mcp-manager` uses eager tool loading by default, so
+`mcp__<server>__<tool>` tools are exposed directly. On-demand loading is a
+per-server host setting outside this preset.
 
 ## Plan artifacts
 
@@ -51,6 +65,8 @@ context is overridden as non-required. `dsh-agent-instructions` is mounted so
 the user-global and project `AGENTS.md` chain still reaches the model as
 instructions. The prompt tells the model to follow those instructions as its
 primary behavioral guidelines.
+The complete persona also suppresses optional MCP server instruction sections;
+their tools and resources remain available.
 
 ## Not enabled
 
@@ -60,12 +76,12 @@ primary behavioral guidelines.
 - `schedule_*` tools.
 - Goal tools and the `/goal` command.
 - `apply_patch`, `read_image`, and document render/convert tools.
-- Skills.
 
-The host Web profile still has services such as goals, subagents, jobs, and
-skills mounted for other presets; Default exposes none of their model
-tools. The Web UI's host-level goal control is not preset-scoped and cannot be
-removed by this bundle.
+The host Web profile still has services such as goals, subagents, and jobs
+mounted for other presets; Default exposes none of their model tools. Skill
+and MCP capabilities are intentionally shared with the host.
+The Web UI's host-level goal control is not preset-scoped and cannot be removed
+by this bundle.
 
 ## Sandbox
 

@@ -21,10 +21,12 @@ loads from a profile.
 - Verified DSH version: `0.3.0-rc.3`
 
 Minimum matches Pi's minimal runtime closely enough for a side-by-side
-comparison. It exposes only `read`, `write`, `edit`, `bash`, `web_search`,
-`ask_user_question`, `get_goal`, `create_goal`, and `update_goal`. The
-`/goal` and `/compact` commands are also available. The complete plugin list,
-system-prompt text, and enabled/disabled capabilities are in
+comparison. Its core tools are `read`, `write`, `edit`, `bash`, `web_search`,
+`ask_user_question`, `get_goal`, `create_goal`, and `update_goal`. The skill
+catalog and loader, plus tools and resources from host-configured MCP servers,
+are exposed directly. The `/goal` and `/compact` commands are also available.
+The complete plugin list, system-prompt text, and enabled/disabled
+capabilities are in
 [presets/minimum/README.md](presets/minimum/README.md) and
 [presets/minimum/cordis.patch.yml](presets/minimum/cordis.patch.yml).
 
@@ -34,8 +36,7 @@ Key facts:
   `dsh-goal-round-driver`, and `dsh-command-goal` neither depend on
   `dsh-tool-todo` nor register Todo tools or Todo prompt guidance. Goal is
   enabled; the shipped Web composition supplies the goal service and round
-  driver. Todo is not mounted, and the native tool whitelist excludes
-  `todo_write`.
+  driver. Todo is not mounted, so no Todo tools or prompt guidance appear.
 - Plan mode is disabled. Its conditional planning guidance is delivered as a
   system-prompt section, which the `complete: true` persona would suppress.
   Leaving it enabled would create a mode with no instructions.
@@ -51,6 +52,9 @@ Key facts:
   `required: false`.
 - Automatic compaction and the human-facing `/compact` command are enabled.
   DSH has no model-callable compaction tool.
+- Skills are discovered from the default filesystem roots, and host-configured
+  MCP servers contribute their tools and resources directly. The preset uses
+  no static tool allow list and adds no tool-search layer.
 - The only built-in caveat found is `dsh-cli-account`: when a vendor CLI plugin
   registers (for example WeCom or Tencent Meeting), that service contributes a
   required runtime context which a preset cannot suppress. No such vendor CLI
@@ -58,7 +62,7 @@ Key facts:
   enabled later, such as timeline or exec-host, can likewise add their own
   required contexts.
 - Workspace instruction injection (`AGENTS.md`), subagents, workflows, jobs,
-  schedules, skills, and document/render tools are not enabled.
+  schedules, and document/render tools are not enabled.
 
 ### Default
 
@@ -72,7 +76,9 @@ Default is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
 `grep`, `glob`, `web_search`, `web_fetch`, and `ask_user_question`, plus
 `exit_plan_mode` while plan mode is active. The `/plan` command is manual; no
 prompt line tells the model to enter plan mode on its own. The `/compact`
-command condenses history on demand. The full plugin and tool list is in
+command condenses history on demand. The skill catalog and loader, plus tools
+and resources from host-configured MCP servers, are exposed directly. The full
+plugin and tool list is in
 [presets/default/README.md](presets/default/README.md)
 and [presets/default/cordis.patch.yml](presets/default/cordis.patch.yml).
 
@@ -98,15 +104,19 @@ Key facts:
 - Automatic compaction (`dsh-compaction-basic`) and the `/compact` command are
   mounted so long sessions stay usable. Plan files are independent of
   compaction and survive it.
+- Skills are discovered from the default filesystem roots, and host-configured
+  MCP servers contribute their tools and resources directly. The native tool
+  registry has no static allow list and adds no tool-search layer.
 - File and shell work uses `dsh-fs-local` and `dsh-bash-local` in isolated
   Cordis service realms, with no sandbox rows, escalation fields, or sandbox
   prompt text. The `isolate` entries are service-resolution scopes, not OS
   confinement.
 - Todo, subagent, workflow, job and background Bash tools, schedule tools, goal
-  tools and `/goal`, `apply_patch`, `read_image`, document tools, and skills are
-  not enabled. The native tool registry is restricted to the allow list. Host
-  services for goals, subagents, and jobs remain mounted for other presets; the
-  host Web UI goal control is not preset-scoped and cannot be removed here.
+  tools and `/goal`, `apply_patch`, `read_image`, and document tools are not
+  enabled. The native tool registry has no static allow list; it offers every
+  tool visible in the preset and host scope. Host services for goals,
+  subagents, and jobs remain mounted for other presets; the host Web UI goal
+  control is not preset-scoped and cannot be removed here.
 - `web_fetch` is enabled as the stateless companion to `web_search`.
   `read_image` is not enabled; it can be added through the `tool-fs`
   `readImage` switch. Document render/convert tools depend on loading an
@@ -171,3 +181,15 @@ after adding context compaction:
 - Refreshing each preset row returned `application: applied`.
 - `/compact` was not invoked in a live session; the check covered composition
   and activation only.
+
+Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile
+after exposing skills and MCP:
+
+- The composed profile tree contained `dsh-skill-filesystem` and
+  `dsh-tool-skill` in both presets, and their native tool registry had no
+  static `allow` list.
+- Refreshing each preset row returned `application: applied`.
+- A live preset composition diagnostic resolved both presets and reported every
+  row active.
+- The Web profile had no MCP server configured at recording time, and no new
+  session was created to inspect the live skill catalog or MCP tool list.

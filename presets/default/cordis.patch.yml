@@ -6,13 +6,14 @@
 # static system prompt below carries the minimal plan boundary instead.
 # Plan artifacts are mirrored to $DSH_HOME/plans/default by the bundle's
 # plan-artifact plugin so context compaction cannot lose them.
+# Skills and host-configured MCP tools are exposed directly.
 - insert:
     - id: preset-default
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: default
         name: Default
-        description: Daily coding preset with core read/search/edit/shell tools, web search and fetch, manual plan mode, and a thin system prompt that yields to AGENTS.md.
+        description: Daily coding preset with core read/search/edit/shell tools, web search and fetch, manual plan mode, skills, MCP tools, and a thin system prompt that yields to AGENTS.md.
         order: 7
         plugins:
           - id: persona
@@ -92,6 +93,13 @@
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
 
+          # Skills from the default user and project roots, with the catalog
+          # and loader exposed directly.
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+
           # Plan mode is manual: /plan enters it. Its service must live in an
           # isolated realm or the preset fails with a leaked-service error.
           - id: planning
@@ -123,18 +131,8 @@
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
 
-          # Hard whitelist: hide every other tool visible in the host scope.
+          # Offer every visible tool directly. A static allow list cannot name
+          # MCP tools that appear after a server connects, so skills and host
+          # MCP servers are exposed without a tool-search layer.
           - id: tool-registry-native
             name: '@deepseek-ai/dsh-tool-registry-native'
-            config:
-              allow:
-                - read
-                - write
-                - edit
-                - bash
-                - grep
-                - glob
-                - web_search
-                - web_fetch
-                - ask_user_question
-                - exit_plan_mode
