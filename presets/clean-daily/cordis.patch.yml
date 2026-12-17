@@ -1,0 +1,131 @@
+# Clean Daily preset: practical daily tools, manual plan mode, no workflow state.
+#
+# The complete persona replaces the default system prompt with a short text and
+# the host AGENTS.md injection remains a user-role message. Plan mode is kept,
+# but its native long guidance is suppressed by the complete prompt; the
+# static system prompt below carries the minimal plan boundary instead.
+# Plan artifacts are mirrored to $DSH_HOME/plans/clean-daily by the bundle's
+# plan-artifact plugin so context compaction cannot lose them.
+- insert:
+    - id: preset-clean-daily
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: clean-daily
+        name: Clean Daily
+        description: Daily coding preset with core read/search/edit/shell tools, web search and fetch, manual plan mode, and a thin system prompt that yields to AGENTS.md.
+        order: 7
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are a direct, pragmatic coding assistant operating in the current working directory. Follow any user-provided AGENTS.md instructions as your primary behavioral guidelines.
+
+                Tool guidelines:
+                - Use dedicated read, search (`grep`, `glob`), and edit tools directly instead of writing ad-hoc scripts for standard file inspection or search tasks.
+                - Use `web_search` when up-to-date or external information is needed.
+                - Use `web_fetch` to retrieve a specific URL when its full content is needed.
+                - Use `ask_user_question` only when blocked by genuine ambiguity or a high-impact decision.
+                - Only enter or update `plan` mode when explicitly requested by the user. When plan mode is active (`exit_plan_mode` is available), stay read-only, explore first, and present the finished plan through `exit_plan_mode` for approval before making changes.
+                - Respond in the user's language.
+              complete: true
+              includeRuntimeContext: false
+
+          # The host row marks working-directory context as required. Clear it
+          # for this preset so no extra runtime context is injected.
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+
+          # Keep the user's AGENTS.md chain as instructions, not as a competing
+          # system prompt. This plugin injects them as durable user messages.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+
+          # Unconfined host filesystem for read/write/edit only.
+          - id: local-filesystem
+            name: cordis:group
+            group: true
+            isolate:
+              fs: true
+            config:
+              - id: fs-local
+                name: '@deepseek-ai/dsh-fs-local'
+              - id: tool-fs
+                name: '@deepseek-ai/dsh-tool-fs'
+                config:
+                  read: true
+                  readImage: false
+                  write: true
+                  edit: true
+                  applyPatch: false
+
+          - id: fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+
+          # Unconfined host bash, foreground-only.
+          - id: local-shell
+            name: cordis:group
+            group: true
+            isolate:
+              shell: true
+            config:
+              - id: bash-local
+                name: '@deepseek-ai/dsh-bash-local'
+              - id: tool-bash
+                name: '@deepseek-ai/dsh-tool-bash'
+                config:
+                  enableRunInBackground: false
+                  promoteOnTimeout: false
+
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              search: true
+              fetch: true
+
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+
+          # Plan mode is manual: /plan enters it. The custom plugin below saves
+          # every exit_plan_mode argument to a repository-external directory.
+          - id: plan-mode
+            name: '@deepseek-ai/dsh-plan-mode'
+            config:
+              section: |
+                You are in plan mode. Explore with read-only tools and present the completed plan through exit_plan_mode before making changes.
+
+          - id: clean-daily-plan-artifact
+            name: '@local/dsh-clean-daily-preset'
+
+          # Automatic compaction keeps long daily sessions usable. The plan
+          # artifact remains on disk if older messages are condensed.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+
+          # Hard whitelist: hide every other tool visible in the host scope.
+          - id: tool-registry-native
+            name: '@deepseek-ai/dsh-tool-registry-native'
+            config:
+              allow:
+                - read
+                - write
+                - edit
+                - bash
+                - grep
+                - glob
+                - web_search
+                - web_fetch
+                - ask_user_question
+                - exit_plan_mode

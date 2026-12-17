@@ -10,6 +10,7 @@ loads from a profile.
 | Preset | Bundle | Directory | DSH range |
 |---|---|---|---|
 | Pi Minimal | `@local/dsh-pi-minimal-preset` | `presets/pi-minimal/` | `^0.3.0-rc.3` |
+| Clean Daily | `@local/dsh-clean-daily-preset` | `presets/clean-daily/` | `^0.3.0-rc.3` |
 
 ### Pi Minimal
 
@@ -58,6 +59,53 @@ Key facts:
   subagents, workflows, jobs, schedules, skills, and document/render tools are
   not enabled.
 
+### Clean Daily
+
+- Preset id: `clean-daily`
+- Display name: `Clean Daily`
+- Intended profile: Web
+- Bundle version: `1.0.0`
+- Verified DSH version: `0.3.0-rc.3`
+
+Clean Daily is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
+`grep`, `glob`, `web_search`, `web_fetch`, and `ask_user_question`, plus
+`exit_plan_mode` while plan mode is active. The `/plan` command is manual; no
+prompt line tells the model to enter plan mode on its own. The full plugin and
+tool list is in [presets/clean-daily/README.md](presets/clean-daily/README.md)
+and [presets/clean-daily/cordis.patch.yml](presets/clean-daily/cordis.patch.yml).
+
+Key facts:
+
+- `dsh-agent-instructions` is mounted, so the user-global and project
+  `AGENTS.md` chain still reaches the model as instructions. The short system
+  prompt tells the model to treat those instructions as primary.
+- `dsh-persona` uses `complete: true`. The default harness identity, tool
+  guidance, file-reference guidance, development context, and plan-mode's long
+  policy are suppressed. Plan mode's essential boundary is carried by a short
+  conditional line in the static prompt, told apart by the presence of
+  `exit_plan_mode`.
+- Plan artifacts are not kept inside the repository. A package-root plugin in
+  this bundle listens for `exit_plan_mode` calls and writes the plan markdown
+  to `$DSH_HOME/plans/clean-daily/<session-id>.md`, normally
+  `~/.dsh/plans/clean-daily/<session-id>.md`. The directory is created on the
+  first save. A revised plan replaces the previous plan for that session. The
+  path can be overridden with the plugin's `planDirectory` config.
+- Automatic compaction (`dsh-compaction-basic`) is mounted so long sessions
+  stay usable. Plan files are independent of compaction and survive it.
+- File and shell work uses `dsh-fs-local` and `dsh-bash-local` in isolated
+  Cordis service realms, with no sandbox rows, escalation fields, or sandbox
+  prompt text. The `isolate` entries are service-resolution scopes, not OS
+  confinement.
+- Todo, subagent, workflow, job and background Bash tools, schedule tools, goal
+  tools and `/goal`, `apply_patch`, `read_image`, document tools, and skills are
+  not enabled. The native tool registry is restricted to the allow list. Host
+  services for goals, subagents, and jobs remain mounted for other presets; the
+  host Web UI goal control is not preset-scoped and cannot be removed here.
+- `web_fetch` is enabled as the stateless companion to `web_search`.
+  `read_image` is not enabled; it can be added through the `tool-fs`
+  `readImage` switch. Document render/convert tools depend on loading an
+  Office skill and are not included.
+
 ## Restore on another machine
 
 1. Install DeepSeek Harness and make sure the `web` profile is available.
@@ -76,6 +124,10 @@ Key facts:
 5. Create a new session and select **Pi Minimal** as its agent preset.
    Existing sessions keep the preset they started with.
 
+The same steps apply to `presets/clean-daily/`: install that directory, confirm
+the `preset-clean-daily` row is active, and select **Clean Daily** in a new
+session.
+
 The plugin manager requires `pnpm` on `PATH`. A local-directory installation
 links this checkout, so keep the repository path stable or reinstall after
 moving it. The preset has no package dependencies or install scripts.
@@ -91,3 +143,14 @@ Recorded on 2026-12-16 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile:
 - A new session was not created from the already-running standard-preset
   session, so selecting Pi Minimal and observing its live tool and prompt
   behavior remain the first check to perform after restore.
+
+Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile:
+
+- Clean Daily bundle installation returned `application: applied`.
+- The `preset-clean-daily` row was enabled and active.
+- The package-root plugin loaded and a direct unit check wrote a synthetic
+  `exit_plan_mode` plan to a temporary directory with the expected filename and
+  content.
+- A new session was not created, so selecting Clean Daily, the live tool list,
+  manual plan entry, and saving a real plan remain the first checks to perform
+  after restore.

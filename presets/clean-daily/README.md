@@ -1,0 +1,72 @@
+# Clean Daily preset
+
+This bundle installs the **Clean Daily** agent preset (`clean-daily`) for daily
+use.
+
+## Enabled tools
+
+- `read`, `write`, `edit`
+- `bash` (foreground only, local host shell)
+- `grep`, `glob`
+- `web_search`, `web_fetch`
+- `ask_user_question`
+- `exit_plan_mode` while plan mode is active
+
+The native tool registry is restricted to exactly those names. The `/plan`
+command is manual; nothing enters plan mode automatically. The system prompt
+supplies only the minimal plan boundary, and plan mode's built-in long prompt
+is suppressed by the complete persona. The presence of `exit_plan_mode` tells
+the model that plan mode is active.
+
+## Plan artifacts
+
+Whenever the model calls `exit_plan_mode`, the plan markdown is written to:
+
+`$DSH_HOME/plans/clean-daily/<session-id>.md`
+
+The default on a standard installation is
+`~/.dsh/plans/clean-daily/<session-id>.md`, outside the current Git repository.
+Each revision replaces the previous plan for that session. The write happens
+before the plan is approved, so the artifact survives context compaction and
+session continuation. The path can be overridden by adding a `planDirectory`
+field to the `clean-daily-plan-artifact` plugin config, for example
+`planDirectory: '~/.local/state/dsh/plans/clean-daily'`.
+
+## Prompt and AGENTS.md
+
+`dsh-persona` uses `complete: true`, so the configured text is the sole
+system-prompt section. Default harness identity, tool guidance, file-reference
+guidance, development context, and plan-mode's long policy are not appended.
+Optional runtime context is suppressed and the required working-directory
+context is overridden as non-required. `dsh-agent-instructions` is mounted so
+the user-global and project `AGENTS.md` chain still reaches the model as
+instructions. The prompt tells the model to follow those instructions as its
+primary behavioral guidelines.
+
+## Not enabled
+
+- `todo_write` and Todo state.
+- Subagent and workflow tools.
+- `job_list`, `job_output`, `job_kill`, and Bash background execution.
+- `schedule_*` tools.
+- Goal tools and the `/goal` command.
+- `apply_patch`, `read_image`, and document render/convert tools.
+- Skills.
+
+The host Web profile still has services such as goals, subagents, jobs, and
+skills mounted for other presets; Clean Daily exposes none of their model
+tools. The Web UI's host-level goal control is not preset-scoped and cannot be
+removed by this bundle.
+
+## Sandbox
+
+The preset mounts `dsh-fs-local` and `dsh-bash-local` in isolated Cordis service
+realms instead of the host sandbox executors. Bash runs directly on the host
+with the harness process's authority. No sandbox escalation fields or sandbox
+prompt text are exposed. The `isolate` entries are service-resolution scopes,
+not OS confinement.
+
+## Usage
+
+Install the bundle, create a new session, and select **Clean Daily** as the
+agent preset. Existing sessions keep their current preset.

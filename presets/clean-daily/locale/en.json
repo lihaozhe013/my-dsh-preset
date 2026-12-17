@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Clean daily preset",
+    "description": "Adds the Clean Daily agent preset for everyday coding: read, write, edit, bash, grep, glob, web search, web fetch, and user questions. It keeps plan mode manual, saves plan artifacts under the DSH home outside the repository, disables workflow tools and sandboxing for the preset, uses a short system prompt that yields to AGENTS.md, and automatically compacts long sessions. Select Clean Daily when creating a new session."
+  }
+}
