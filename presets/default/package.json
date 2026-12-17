@@ -3,17 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Daily agent preset with core file and shell tools, search, web fetch, manual plan mode, and a minimal system prompt.",
+  "description": "Daily agent preset with core tools, DSH documentation and runtime inspection, profile plugin management, and a guard against heavyweight stateful tools.",
   "engines": {
     "dsh": "^0.3.0-rc.3"
   },
   "exports": {
     ".": "./index.js",
+    "./tool-policy": "./tool-policy.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
+    "tool-policy.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",

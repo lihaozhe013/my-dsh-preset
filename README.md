@@ -73,12 +73,13 @@ Key facts:
 - Verified DSH version: `0.3.0-rc.3`
 
 Default is the everyday preset. It exposes `read`, `write`, `edit`, `bash`,
-`grep`, `glob`, `web_search`, `web_fetch`, and `ask_user_question`, plus
-`exit_plan_mode` while plan mode is active. The `/plan` command is manual; no
-prompt line tells the model to enter plan mode on its own. The `/compact`
-command condenses history on demand. The skill catalog and loader, plus tools
-and resources from host-configured MCP servers, are exposed directly. The full
-plugin and tool list is in
+`grep`, `glob`, `web_search`, `web_fetch`, `ask_user_question`,
+`cordis_inspect`, and `plugin_manager`, plus `exit_plan_mode` while plan mode
+is active. The `/plan` command is manual; no prompt line tells the model to
+enter plan mode on its own. The `/compact` command condenses history on demand.
+The skill catalog and loader, including the installed `dsh-doc` and
+`dsh-upgrade-plugin` skills, plus tools and resources from host-configured MCP
+servers, are exposed directly. The full plugin and tool list is in
 [presets/default/README.md](presets/default/README.md)
 and [presets/default/cordis.patch.yml](presets/default/cordis.patch.yml).
 
@@ -104,19 +105,30 @@ Key facts:
 - Automatic compaction (`dsh-compaction-basic`) and the `/compact` command are
   mounted so long sessions stay usable. Plan files are independent of
   compaction and survive it.
-- Skills are discovered from the default filesystem roots, and host-configured
-  MCP servers contribute their tools and resources directly. The native tool
-  registry has no static allow list and adds no tool-search layer.
+- Skills are discovered from the default filesystem roots, the installed
+  `@deepseek-ai/dsh-agent-preset/skills` directory (`dsh-doc` and
+  `dsh-upgrade-plugin`), and host-level providers. Host-configured MCP servers
+  contribute their tools and resources directly. The native tool registry has
+  no static allow list and adds no tool-search layer.
+- `cordis_inspect` provides read-only runtime inspection, and `plugin_manager`
+  manages profile bundles and plugin rows where a profile context exists. Every
+  `plugin_manager` action requires danger-full-access or approval.
+- The package-root [`tool-policy.js`](presets/default/tool-policy.js) plugin applies a scoped
+  `ctx.tools.restrict({ deny })` mask for heavyweight stateful tool names
+  (background jobs, subagents and Team tasks, workflows, todos, schedules, and
+  goals). This keeps those model-facing tools hidden even if their host rows
+  are enabled later, without an allow list that would block dynamic MCP tools.
 - File and shell work uses `dsh-fs-local` and `dsh-bash-local` in isolated
   Cordis service realms, with no sandbox rows, escalation fields, or sandbox
   prompt text. The `isolate` entries are service-resolution scopes, not OS
   confinement.
-- Todo, subagent, workflow, job and background Bash tools, schedule tools, goal
-  tools and `/goal`, `apply_patch`, `read_image`, and document tools are not
-  enabled. The native tool registry has no static allow list; it offers every
-  tool visible in the preset and host scope. Host services for goals,
-  subagents, and jobs remain mounted for other presets; the host Web UI goal
-  control is not preset-scoped and cannot be removed here.
+- Todo, subagent, Agent Team task-board, workflow (including `ralph`), job and
+  background Bash, schedule, and goal tools, `/goal`, `apply_patch`,
+  `read_image`, and document tools are not enabled. The native tool registry
+  has no static allow list; it offers every tool visible in the preset and host
+  scope except the names denied by the stateful-tool guard. Host services for
+  goals, subagents, and jobs remain mounted for other presets; the host Web UI
+  goal control is not preset-scoped and cannot be removed here.
 - `web_fetch` is enabled as the stateless companion to `web_search`.
   `read_image` is not enabled; it can be added through the `tool-fs`
   `readImage` switch. Document render/convert tools depend on loading an
@@ -193,3 +205,22 @@ after exposing skills and MCP:
   row active.
 - The Web profile had no MCP server configured at recording time, and no new
   session was created to inspect the live skill catalog or MCP tool list.
+
+Recorded on 2026-12-17 with `@deepseek-ai/dsh` `0.3.0-rc.3` on the Web profile
+after adding DSH customization tools to Default:
+
+- The composed Default preset tree contained `dsh-tool-cordis`,
+  `dsh-plugin-manager/tools`, the installed
+  `@deepseek-ai/dsh-agent-preset/skills` directory, and the package-root
+  `tool-policy` plugin.
+- Refreshing the `preset-default` row returned `application: applied`.
+- A live Default composition diagnostic reported no broken preset and every
+  plugin row active. The visible tool list contained `cordis_inspect`,
+  `plugin_manager`, the MCP tools, and the preset's core tools; none of the
+  background-job, subagent, Team task, workflow, todo, schedule, or goal tool
+  names were visible. The skill catalog contained `dsh-doc` and
+  `dsh-upgrade-plugin`.
+- The Web profile had the local `playwright` and `ssh-session` MCP servers
+  configured, and their tools and MCP resource tools were visible to Default.
+- Existing sessions keep their old preset revision; new sessions resolve the
+  updated Default preset.

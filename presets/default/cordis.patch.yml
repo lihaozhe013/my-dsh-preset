@@ -6,14 +6,17 @@
 # static system prompt below carries the minimal plan boundary instead.
 # Plan artifacts are mirrored to $DSH_HOME/plans/default by the bundle's
 # plan-artifact plugin so context compaction cannot lose them.
-# Skills and host-configured MCP tools are exposed directly.
+# Skills, built-in DSH documentation, runtime inspection, profile plugin
+# management, and host-configured MCP tools are exposed directly. A
+# package-root policy plugin masks heavyweight stateful tools so they cannot
+# return through later host composition changes.
 - insert:
     - id: preset-default
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: default
         name: Default
-        description: Daily coding preset with core read/search/edit/shell tools, web search and fetch, manual plan mode, skills, MCP tools, and a thin system prompt that yields to AGENTS.md.
+        description: Daily coding preset with core read/search/edit/shell tools, web search and fetch, manual plan mode, skills including built-in DSH documentation, MCP tools, runtime inspection, profile plugin management, and a guard against heavyweight stateful tools.
         order: 7
         plugins:
           - id: persona
@@ -90,15 +93,28 @@
               search: true
               fetch: true
 
+          # Read-only inspection of the running DSH runtime.
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
 
-          # Skills from the default user and project roots, with the catalog
-          # and loader exposed directly.
+          # Skills from the default user and project roots, plus the DSH
+          # documentation skills shipped with the installed agent preset.
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+
+          # Profile-wide plugin management. It stays unavailable when this
+          # composition has no profile context.
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
 
           # Plan mode is manual: /plan enters it. Its service must live in an
           # isolated realm or the preset fails with a leaked-service error.
@@ -116,6 +132,11 @@
 
           - id: default-plan-artifact
             name: '@local/dsh-default-preset'
+
+          # Keep heavyweight stateful tools out of the visible tool set even if
+          # a later host composition enables their rows.
+          - id: default-tool-policy
+            name: '@local/dsh-default-preset/tool-policy'
 
           # Automatic compaction and the /compact command keep long daily
           # sessions usable. The plan artifact remains on disk if older
